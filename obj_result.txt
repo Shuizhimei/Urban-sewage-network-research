@@ -1,0 +1,31 @@
+TM 10000,cc=0
+sensor_num_min:1 sensor_num_max:100
+coverage_min:1 coverage_max:4040
+search_cost_min:0.0 search_cost_max:10.703038388986418
+
+TM 10000,cc=0.5
+sensor_num_min:4 sensor_num_max:98
+coverage_min:2198 coverage_max:4020
+search_cost_min:5.100505474091159 search_cost_max:9.796894427333038
+
+ST 10000,cc=0, upperbound=100
+sensor_num_min:1 sensor_num_max:100
+coverage_min:1 coverage_max:11273
+search_cost_min:0.0 search_cost_max:11.81538329581354
+
+ST 10000,cc=0, upperbound=300
+sensor_num_min:1 sensor_num_max:300
+coverage_min:1 coverage_max:12074
+search_cost_min:0.0 search_cost_max:12.659549996879871
+sensor_num_min:2 sensor_num_max:100
+coverage_min:3909 coverage_max:10996
+search_cost_min:6.182418189583264 search_cost_max:11.557771648676308
+sensor_num_min:2 sensor_num_max:100
+coverage_min:2606 coverage_max:11189
+search_cost_min:5.6698094702151645 search_cost_max:11.702118648222635
+sensor_num_min:1 sensor_num_max:100
+coverage_min:1955 coverage_max:11309
+search_cost_min:5.218166948682041 search_cost_max:12.659549996879871
+sensor_num_min:1 sensor_num_max:100
+coverage_min:1303 coverage_max:10690
+search_cost_min:4.603716786851022 search_cost_max:12.659549996879871
