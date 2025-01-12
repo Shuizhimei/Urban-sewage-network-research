@@ -15,7 +15,7 @@ def matrix_and(a, b):
 
 class Problem:
 
-    def __init__(self, objectives, node_num,upstream_arr,upstream_set,priority,conn_dict={},sensor_upbound=100,coverage_constrain=0,graph=None,sol={}):
+    def __init__(self, objectives, node_num,upstream_arr,upstream_set,priority,conn_dict={},sensor_upbound=100,sensor_lowerbound=10,coverage_constrain=0,graph=None,sol={}):
         self.num_of_objective=len(objectives)
         self.objectives=objectives
         self.node_num=node_num
@@ -23,6 +23,7 @@ class Problem:
         self.upstream_set=upstream_set
         self.sensor_upbound=sensor_upbound
         # 限制sensor个数的上界
+        self.sensor_lowerbound = sensor_lowerbound
         self.graph=graph
         self.priority=priority
         self.conn_dict=conn_dict
@@ -36,7 +37,8 @@ class Problem:
     # @profile
     def generate_individual(self):
         individual=Individual(self.node_num)
-        positive_num=random.randint(1,self.sensor_upbound)
+
+        positive_num=random.randint(self.sensor_lowerbound,self.sensor_upbound)
         positive_nodes=random.sample(list(range(self.node_num)),positive_num)
         individual.positive_nodes=positive_nodes
 

@@ -46,3 +46,17 @@ class Individual(object):
         for i in flip_index:
             self.chromosome[i] = 0
         self.positive_nodes = [i for i, x in enumerate(self.chromosome) if x == 1]
+
+    def lower_bound_constraint(self, lower_bound, pos_num):
+        # Ensure the number of positive nodes meets the minimum required by lower_bound
+        add_num = lower_bound - pos_num
+
+        if add_num > 0:
+            zero_indices = np.array(np.where(self.chromosome == 0))[0].tolist()
+            add_indices = np.random.choice(zero_indices, add_num, replace=False)
+
+            for i in add_indices:
+                self.chromosome[i] = 1
+        
+        self.positive_nodes = [i for i, x in enumerate(self.chromosome) if x == 1]
+

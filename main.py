@@ -47,7 +47,7 @@ def pre_read(parent_dir="DATA/real_life_case_network/",region="ST"):
 
 
 def run_case(mp=0.2, cp=0.8, gen_num=100, 
-             coverage_constrain=0, sensor_upbound=100, 
+             coverage_constrain=0, sensor_upbound=100, sensor_lowerbound=10,
              network_dir="DATA/real_life_case_network/", 
              output_dir="TESTOUTPUT/real_life_case_nsga/",
              region="ST"): 
@@ -58,14 +58,15 @@ def run_case(mp=0.2, cp=0.8, gen_num=100,
     # example：所有元素都为 1
     sample=np.ones(len(upstream_arr))
     #start=time.time()
+    
 
     problem = Problem(objectives=[objective.sensor_num, objective.coverage, objective.final_edition_search_cost],
                       node_num=node_num, upstream_arr=upstream_arr,
-                      upstream_set=upstream_set, sensor_upbound=sensor_upbound,
+                      upstream_set=upstream_set, sensor_upbound=sensor_upbound, sensor_lowerbound=sensor_lowerbound, 
                       coverage_constrain=coverage_constrain, graph=relabeled_G, priority=sample,
                       conn_dict=conn_dict)
 
-    fig_path = os.path.join(output_dir+region+"/", 'gen_' + str(gen_num) + '_mp' + '{:.2f}'.format(mp) + '_cp' + '{:.2f}'.format(cp) + '_up' + str(sensor_upbound) + '_cc' + str(coverage_constrain) + '/')
+    fig_path = os.path.join(output_dir+region+"/", 'gen_' + str(gen_num) + '_mp' + '{:.2f}'.format(mp) + '_cp' + '{:.2f}'.format(cp) + '_up' + str(sensor_upbound) + '_low' + str(sensor_lowerbound)+ '_cc' + str(coverage_constrain) + '/')
 
     if not os.path.exists(fig_path):
         os.makedirs(fig_path)
@@ -88,12 +89,13 @@ if __name__=='__main__':
     # add params
     parser.add_argument("--mp", type=float,default=0.10, help="the mutation param")
     parser.add_argument("--cp", type=float,default=0.8, help="the crossover param")
-    parser.add_argument("--iter", type=int, default=10000,  help="the iteration number")
-    parser.add_argument("--cc",type=float,default=0.1, help="coverage constraint")
-    parser.add_argument("--upbound", type=int, default=100,  help="the sensor upbound")
+    parser.add_argument("--iter", type=int, default=10,  help="the iteration number")
+    parser.add_argument("--cc",type=float,default=0, help="coverage constraint")
+    parser.add_argument("--upbound", type=int, default=10,  help="the sensor upbound")
+    parser.add_argument("--lowerbound", type=int, default=10, help="minimum sensor number")
     parser.add_argument("--netdir",type=str, default="DATA/real_life_case_network/",help="The directory of preprocessed network data")
     parser.add_argument("--outdir",type=str,default="TESTOUTPUT/real_life_case_nsga_no_dup/",help="The directory of results")  #这里定义输出结果保存的路径
-    parser.add_argument("--region",type=str,default="ST",help="The region of the data")  #数据地区
+    parser.add_argument("--region",type=str,default="TM",help="The region of the data")  #数据地区
 
     args = parser.parse_args() 
 
@@ -102,15 +104,16 @@ if __name__=='__main__':
     gen_num=args.iter
     coverage_constrain=args.cc
     sensor_upbound=args.upbound
+    sensor_lowerbound=args.lowerbound
     network_dir=args.netdir
     output_dir=args.outdir
     region=args.region
 
     start=time.time()
-    run_case(mp, cp, gen_num, coverage_constrain, sensor_upbound, network_dir, output_dir, region)
+    run_case(mp, cp, gen_num, coverage_constrain, sensor_upbound, sensor_lowerbound, network_dir, output_dir, region)
     end=time.time()
     cost_time=end-start
-    with open(os.path.join(output_dir+region+"/", 'gen_' + str(gen_num) + '_mp' + '{:.2f}'.format(mp) + '_cp' + '{:.2f}'.format(cp) + '_up' + str(sensor_upbound) + '_cc' + str(coverage_constrain) + '/')+"cost_time.txt","a") as tf:
-        tf.write("mp:"+str(mp)+" cp:"+str(cp)+" iter:"+str(gen_num)+" cc:"+str(coverage_constrain)+" upbound:"+str(sensor_upbound)+" cost_time:"+str(cost_time)+"\n")
+    with open(os.path.join(output_dir+region+"/", 'gen_' + str(gen_num) + '_mp' + '{:.2f}'.format(mp) + '_cp' + '{:.2f}'.format(cp) + '_up' + str(sensor_upbound) + '_low' + str(sensor_lowerbound) + '_cc' + str(coverage_constrain) + '/')+"cost_time.txt","a") as tf:
+        tf.write("mp:"+str(mp)+" cp:"+str(cp)+" iter:"+str(gen_num)+" cc:"+str(coverage_constrain)+" upbound:"+str(sensor_upbound)+" lowerbound:"+str(sensor_lowerbound)+" cost_time:"+str(cost_time)+"\n")
     
 

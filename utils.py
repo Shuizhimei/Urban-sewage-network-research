@@ -178,15 +178,19 @@ class NSGA2Utils:
             
             # check and fix sensor upbound
             sensor_upbound = self.problem.sensor_upbound
-            # sensor_lowerbound=20
+            sensor_lowerbound = self.problem.sensor_lowerbound
 
             pos_num1 = np.sum(child1.chromosome)
             if pos_num1>sensor_upbound:
                 child1.upbound_constraint(sensor_upbound, pos_num1)
+            elif pos_num1 < sensor_lowerbound:
+                child1.lower_bound_constraint(sensor_lowerbound, pos_num1)
 
             pos_num2 = np.sum(child2.chromosome)
             if pos_num2 > sensor_upbound:
                 child2.upbound_constraint(sensor_upbound, pos_num2)
+            elif pos_num2 < sensor_lowerbound:
+                child2.lower_bound_constraint(sensor_lowerbound, pos_num2)
           
             self.problem.calculate_objectives(child1)
             self.problem.calculate_objectives(child2)
