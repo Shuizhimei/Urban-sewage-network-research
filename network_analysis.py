@@ -100,29 +100,34 @@ def average_shortest_path_length(graph):
     return np.mean(lengths) if lengths else 0
 
 # Part Centrality - Central point dominance
-def calculate_network_centralization(centrality):
+def calculate_network_centralization(graph, type):
     """
     计算网络中心性 (Network Centralization)
 
-    参数:
+    参数
     - graph: networkx.Graph 或 networkx.DiGraph，网络图
-    - centrality_values: 节点的中心性字典
+    - type: 种类
 
     返回:
     - centralization: 网络中心性值
     """
-    # 最大中心性值
-    centrality_values = centrality.values()
-    max_centrality = max(centrality_values)
-
     # 节点数
-    n = len(centrality_values)
+    n = graph.number_of_nodes() 
 
+    # 最大中心性值
+    if type == "degree":
+        centrality_values = nx.degree_centrality(graph).values()
+        denominator = n - 2 if n > 3 else 1 
+    elif type == "betweeness":
+        centrality_values = nx.betweenness_centrality(graph).values()
+        denominator = n - 1 if n > 2 else 1 
+    elif type == "closeness":
+        centrality_values = nx.closeness_centrality(graph).values()
+        denominator = (n - 1)*(n - 2)/(2 * n - 3) if n > 2 else 1 
+
+    max_centrality = max(centrality_values)
     # 计算中心性分子部分
     numerator = sum(max_centrality - c for c in centrality_values)
-    
-    # 理论最大中心化值
-    denominator = n - 1 if n > 2 else 1  
 
     # 计算网络中心性
     centralization = numerator / denominator
@@ -488,7 +493,7 @@ if __name__=='__main__':
     parser = argparse.ArgumentParser(usage="it's usage tip.", description="Analyze one network")
 
     # add params
-    parser.add_argument("--outfile",type=str,default="network_indicators.csv",help="File stored results") 
+    parser.add_argument("--outfile",type=str,default="Result/network_indicators_5.csv",help="File stored results") 
     parser.add_argument("--region",type=str,default="TM",help="The region of the data")
 
     args = parser.parse_args() 
@@ -512,20 +517,17 @@ if __name__=='__main__':
     efficiency = average_global_efficiency(graph)
     avg_path_length = average_shortest_path_length(graph)
 
-    print(f"Centrality part analysis")
-    degreecentrality = nx.degree_centrality(graph)
-    dgree_centralization = calculate_network_centralization(degreecentrality)
-    betweencentrality = nx.degree_centrality(graph)
-    betweenness_centralization = calculate_network_centralization(betweencentrality)
-    harmoniccentrality = normalized_harmonic_centrality(graph)
-    harmonic_centralization = calculate_network_centralization(harmoniccentrality)
+    print(f"Centralization part analysis")
+    dgree_centralization = calculate_network_centralization(graph, 'degree')
+    betweenness_centralization = calculate_network_centralization(graph, 'betweeness')
+    closeness_centralization = calculate_network_centralization(graph, 'closeness')
     
     print(f"Diversity part analysis")
     heterogeneity = calculate_heterogeneity(graph)
 
     print(f"Hierachy part analysis")
     relevance = compute_horton_stream_hierarchy(graph)
-    threshold = 3
+    threshold = 5
     main_contribution = compute_main_branch_contribution(relevance, threshold)
     graph_relevance_count = relevance_count(relevance)
     plot_pdf_relevance(graph_relevance_count, region)
@@ -541,16 +543,6 @@ if __name__=='__main__':
     tree_count_rel = np.array(list(tree_relevance_count.values()))
 
     relevance_difference = wasserstein_distance(real_conf_rel,tree_conf_rel,real_count_rel,tree_count_rel)
-
-    print(f"Weighted centrality part analysis")
-    weighted_degreecentrality = weighted_degree_centrality(graph, relevance)
-    weighted_dgree_centralization = calculate_network_centralization(weighted_degreecentrality)
-
-    weighted_harmoniccentrality = weighted_harmonic_centrality(graph, relevance)
-    weighted_harmonic_centralization = calculate_network_centralization(weighted_harmoniccentrality)
-
-    weighted_betweennesscentrality = weighted_betweenness_centrality(graph, relevance)
-    weighted_betweenness_centralization = calculate_network_centralization(weighted_betweennesscentrality)
 
     print("Confluence analysis")
     confluence_stats = count_confluence_pipes(graph)
@@ -569,9 +561,8 @@ if __name__=='__main__':
 
     # Prepare data for saving
     row = [
-        region, num_components, ratio_size, density, diameter, efficiency, avg_path_length, degree_assortativity,
-        dgree_centralization, betweenness_centralization, harmonic_centralization, weighted_dgree_centralization,
-        weighted_harmonic_centralization, weighted_betweenness_centralization, main_contribution, heterogeneity,
+        region, number_of_nodes, number_of_edges, num_components, ratio_size, density, diameter, efficiency, avg_path_length, degree_assortativity,
+        dgree_centralization, betweenness_centralization, closeness_centralization, main_contribution, heterogeneity,
         relevance_difference, confluence_difference
     ]
 
@@ -580,10 +571,9 @@ if __name__=='__main__':
 
     # Column names
     column_names = [
-        'region', 'number_of_component', 'rate_of_largest_component', 'density', 'diameter', 'efficiency',
+        'region', 'number_of_nodes', 'number_of_edges', 'number_of_component', 'rate_of_largest_component', 'density', 'diameter', 'efficiency',
         'average_path_length', 'assortativity', 'degree_centralization', 'betweenness_centralization',
-        'harmonic_centralization', 'weighted_degree_centralization', 'weighted_harmonic_centralization',
-        'weighted_betweenness_centralization', 'main_contribution', 'heterogeneity', 'relevance_difference',
+        'closeness_centralization', 'main_contribution', 'heterogeneity', 'relevance_difference',
         'confluence_difference'
     ]
 

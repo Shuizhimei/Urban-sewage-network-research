@@ -89,13 +89,13 @@ if __name__=='__main__':
     # add params
     parser.add_argument("--mp", type=float,default=0.10, help="the mutation param")
     parser.add_argument("--cp", type=float,default=0.8, help="the crossover param")
-    parser.add_argument("--iter", type=int, default=10,  help="the iteration number")
+    parser.add_argument("--iter", type=int, default=10000,  help="the iteration number")
     parser.add_argument("--cc",type=float,default=0, help="coverage constraint")
-    parser.add_argument("--upbound", type=int, default=10,  help="the sensor upbound")
-    parser.add_argument("--lowerbound", type=int, default=10, help="minimum sensor number")
+    parser.add_argument("--upbound", type=int, default=40,  help="the sensor upbound")
+    parser.add_argument("--lowerbound", type=int, default=40, help="minimum sensor number")
     parser.add_argument("--netdir",type=str, default="DATA/real_life_case_network/",help="The directory of preprocessed network data")
-    parser.add_argument("--outdir",type=str,default="TESTOUTPUT/real_life_case_nsga_no_dup/",help="The directory of results")  #这里定义输出结果保存的路径
-    parser.add_argument("--region",type=str,default="TM",help="The region of the data")  #数据地区
+    parser.add_argument("--outdir",type=str,default="TESTOUTPUT/real_life_case_nsga_no_dup/",help="The directory of results")  
+    parser.add_argument("--region",type=str,default="TM",help="The region of the data")  
 
     args = parser.parse_args() 
 
