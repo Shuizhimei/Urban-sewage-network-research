@@ -1,5 +1,5 @@
 from Optimization.individual import Individual
-import topology
+import Optimization.topology as topology
 import random
 import numpy as np
 import time
