@@ -1,5 +1,5 @@
-from utils import NSGA2Utils
-from individual import Individual
+from Optimization.utils import NSGA2Utils
+from Optimization.individual import Individual
 from population import Population
 
 import time

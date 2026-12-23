@@ -1,4 +1,4 @@
-from individual import Individual
+from Optimization.individual import Individual
 import topology
 import random
 import numpy as np

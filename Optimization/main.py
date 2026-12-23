@@ -8,9 +8,9 @@ import argparse
 import os
 import time
 
-from evolution import Evolution
+from Optimization.evolution import Evolution
 from problem import Problem
-import objective
+import Optimization.objective as objective
 
 
 '''

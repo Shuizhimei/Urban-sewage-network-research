@@ -55,17 +55,12 @@ def get_sensibility(path, size, iter):
     coverages = np.array(coverages) / size
 
     pareto_ratio = pareto_y / pareto_x
-    pareto_ratio_max = np.max(pareto_ratio)
 
     max_index = np.argmax(pareto_ratio)
-    max_coverage = coverages[max_index]
-    max_search_cost = search_costs[max_index]
 
     fit_x = pareto_x[:max_index + 1]
     fit_y = pareto_y[:max_index + 1]
 
-    #print(f"Max Ratio: {pareto_ratio_max}, Coverage: {max_coverage}, Search Cost: {max_search_cost}")
-    
     return pareto_x, pareto_y, coverages, search_costs, fit_x, fit_y, max_index
 
 if __name__=='__main__': 

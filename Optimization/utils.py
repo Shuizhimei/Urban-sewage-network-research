@@ -1,5 +1,5 @@
 # from nsga.population import Population
-from individual import Individual
+from Optimization.individual import Individual
 from population import Population
 import random
 import time

@@ -42,10 +42,9 @@ def count_connected_components_and_plot(directed_graph, region):
 
 # Part Dimension - Nodes, Edges; Part Connectivity - Density 
 def node_edge_density(G):
-    number_of_nodes = G.number_of_nodes()  # 节点数
-    number_of_edges = G.number_of_edges()  # 边数
+    number_of_nodes = G.number_of_nodes()  
+    number_of_edges = G.number_of_edges()  
 
-    # 密度 (Density): 图中实际存在的边数与最大可能边数的比值
     density = nx.density(G)
 
     return number_of_nodes, number_of_edges, density
@@ -87,7 +86,6 @@ def average_global_efficiency(graph):
     return np.mean(efficiencies) if efficiencies else 0
 
 # Part Efficiency - Average shortest path
-# 小于1是因为比如有很多对节点之间的距离为1，然后除以n(n-1)，就变成小于1了
 def average_shortest_path_length(graph):
     lengths = []
     for component in nx.weakly_connected_components(graph):
@@ -102,19 +100,19 @@ def average_shortest_path_length(graph):
 # Part Centrality - Central point dominance
 def calculate_network_centralization(graph, type):
     """
-    计算网络中心性 (Network Centralization)
+    Network Centralization
 
-    参数
-    - graph: networkx.Graph 或 networkx.DiGraph，网络图
-    - type: 种类
+    Parameters:
+    - graph: networkx.Graph or networkx.DiGraph
+    - type: centralization indicator
 
-    返回:
-    - centralization: 网络中心性值
+    Returns:
+    - centralization: Value of centralization
     """
-    # 节点数
+
     n = graph.number_of_nodes() 
 
-    # 最大中心性值
+
     if type == "degree":
         centrality_values = nx.degree_centrality(graph).values()
         denominator = n - 2 if n > 3 else 1 
@@ -126,46 +124,38 @@ def calculate_network_centralization(graph, type):
         denominator = (n - 1)*(n - 2)/(2 * n - 3) if n > 2 else 1 
 
     max_centrality = max(centrality_values)
-    # 计算中心性分子部分
     numerator = sum(max_centrality - c for c in centrality_values)
 
-    # 计算网络中心性
     centralization = numerator / denominator
     return centralization
 
 def normalized_harmonic_centrality(G):
     """
-    计算归一化的 Harmonic Centrality
+    Normalized Harmonic Centrality
     
-    参数：
-    G: networkx.Graph 或 networkx.DiGraph - 网络
+    Parameters：
+    G: networkx.Graph or networkx.DiGraph
     
-    返回：
-    dict - 每个节点对应的归一化 Harmonic Centrality
+    Returns：
+    dict - Normalized Harmonic Centrality of All Nodes
     """
-    # 计算原始 Harmonic Centrality
+
     harmonic_centrality = nx.harmonic_centrality(G)
-    # 网络规模
     N = len(G)
-    # 归一化
     normalized_centrality = {node: value / (N - 1) if N > 1 else 0
                              for node, value in harmonic_centrality.items()}
     return normalized_centrality
 
 # Part Diversity - Heterogeneity
 def calculate_heterogeneity(graph):
-    # 获取所有节点的度数
     degrees = [deg for _, deg in graph.degree()]
     
-    # 如果网络中没有边，返回0（无异质性）
     if len(degrees) == 0:
         return 0
     
-    # 计算平均度数和标准差
     mean_degree = np.mean(degrees)
     std_degree = np.std(degrees)
     
-    # 计算异质性
     heterogeneity = std_degree / mean_degree if mean_degree > 0 else 0
     return heterogeneity
 
@@ -212,13 +202,13 @@ def compute_horton_stream_hierarchy(graph):
 
 def compute_main_branch_contribution(relevance, threshold):
     """
-    计算主干贡献度
+    Contribution of main branch in the network
     Parameters:
-    - relevance (dict): 节点的内在关联值 {node: relevance}.
-    - threshold (int): 定义主干节点的关联值阈值.
+    - relevance (dict): {node: relevance}.
+    - threshold (int): Threshold for the main branch
     
     Returns:
-    - float: 主干贡献度.
+    - float: Main branch contribution.
     """
     total_relevance = sum(relevance.values())
     main_branch_relevance = sum(r for r in relevance.values() if r >= threshold)
@@ -226,13 +216,13 @@ def compute_main_branch_contribution(relevance, threshold):
 
 def relevance_count(node_relevance):
     """
-    统计每个relevance值对应的节点数量。
+    Count the number of nodes corresponding to each relevance value.
     
-    参数：
-    node_relevance: dict - 原始字典，key为节点序号，value为relevance值
+    Parameters：
+    node_relevance(dict): {node: relevance}.
     
-    返回：
-    dict - 新的字典，key为relevance值，value为拥有该值的节点数量
+    Returns：
+    dict - {value of relevance: number of nodes with given value}
     """
     relevance_dict = {}
     for node, relevance in node_relevance.items():
@@ -244,28 +234,26 @@ def relevance_count(node_relevance):
 
 def plot_pdf_relevance(confluence_stats, region):
     """
-    基于网络节点关联程度统计的字典绘制概率密度函数 (PDF) 。
+    PDF of relavance visualization
+
     Parameters:
-    - confluence_stats(dict): 区域的 {关联性: 节点数量}
-    - region(str): 区域名
+    - confluence_stats(dict): {value of relevance: number of nodes with given value}
+    - region(str): Name of region
     """
-    # 数据准备
-    x = np.array(list(confluence_stats.keys()))  # 区域的关联性
-    y = np.array(list(confluence_stats.values()))  # 区域的节点数量
+    
+    x = np.array(list(confluence_stats.keys())) 
+    y = np.array(list(confluence_stats.values())) 
 
-    # 计算 PDF
-    total_count = y.sum()  # 区域总节点数
-    pdf = y / total_count  # 概率密度值
+    total_count = y.sum()  
+    pdf = y / total_count 
 
-    # 绘制 PDF
     plt.figure(figsize=(10, 7))
     plt.bar(x, pdf, color="skyblue", width=0.4, align="center")
 
-    # 图形设置
     plt.xlabel("Relevance", fontsize=12)
     plt.ylabel("Density", fontsize=12)
     plt.title("Relevance PDF-"+region, fontsize=14)
-    plt.xticks(sorted(set(x)))  # 确保 x 轴显示所有的离散值
+    plt.xticks(sorted(set(x))) 
     plt.grid(axis="y", linestyle="--", alpha=0.7)
     plt.tight_layout()
     plt.savefig('Data_overview/'+region+'/relevance.pdf', format='pdf')
@@ -273,22 +261,21 @@ def plot_pdf_relevance(confluence_stats, region):
 # Part Weighted Centrality - embedding the intrinsic relevance of nodes and directions for pipes
 def weighted_degree_centrality(graph, relevance):
     """
-    计算加权版的 degree centrality，考虑节点的重要性。
+    Weighted degree centrality calculation with consideration of relavance
     
-    参数：
-    - graph: networkx 图对象
-    - relevance: 节点重要性字典，key 为节点，value 为对应的重要性
+    Parameters：
+    - graph: networkx 
+    - relevance: {node: relevance}.
     
-    返回：
-    - weighted_centrality: 字典，节点 -> 加权 degree centrality
+    Returns：
+    - weighted_centrality: {node: weighted degree centrality}
     """
-    # 初始化加权 degree centrality 字典
+
     weighted_centrality = {}
     
     for node in graph.nodes:
-        # 获取当前节点的邻居
+
         neighbors = graph.neighbors(node)
-        # 加权 degree centrality 为邻居重要性之和
         centrality = sum(relevance.get(neighbor, 0) for neighbor in neighbors)
         weighted_centrality[node] = centrality / (len(graph.nodes)-1)
     
@@ -296,31 +283,27 @@ def weighted_degree_centrality(graph, relevance):
 
 def weighted_harmonic_centrality(graph, relevance):
     """
-    计算加权谐波中心性 (Weighted Harmonic Centrality)-normalized version
+    Weighted Harmonic Centrality-normalized version
     
-    参数：
-    - graph: networkx 图对象
-    - relevance: 节点重要性字典，key 为节点，value 为重要性
+    Parameters：
+    - graph: networkx 
+    - relevance: {node: relevance}.
     
-    返回：
-    - harmonic_centrality: 字典，节点 -> 加权谐波中心性
+    Returns：
+    - harmonic_centrality: {node: weighted harmonic centrality}
     """
-    # 初始化谐波中心性字典
+
     harmonic_centrality = {node: 0 for node in graph.nodes}
     
-    # 计算所有节点对之间的最短路径长度
     shortest_paths = dict(nx.shortest_path_length(graph, weight='weight'))
     
-    # 计算加权谐波中心性
     for v in graph.nodes:
         for u in graph.nodes:
             if u != v:
-                # 获取从 v 到 u 的最短路径距离
                 distance = shortest_paths.get(v, {}).get(u, float('inf'))
                 if distance != float('inf') and relevance.get(u, 0) > 0:
                     harmonic_centrality[v] += relevance[u] / distance
     
-    # 标准化处理
     normalized_harmonic_centrality = {node: centrality / (len(graph.nodes) - 1) 
                                       for node, centrality in harmonic_centrality.items()}
     
@@ -328,42 +311,37 @@ def weighted_harmonic_centrality(graph, relevance):
 
 def weighted_betweenness_centrality(graph, relevance):
     """
-    计算加权中介中心性 (Weighted Betweenness Centrality)。
+    Weighted Betweenness Centrality
     
-    参数：
-    - graph: networkx 图对象
-    - relevance: 节点重要性字典，key 为节点，value 为重要性
-    - normalized: 是否进行归一化（默认 True，结果除以标准化因子）
+    Parameters：
+    - graph: networkx 
+    - relevance:  {node: relevance}.
+    - normalized: True/False
     
-    返回：
-    - betweenness_centrality: 字典，节点 -> 加权中介中心性
+    Return：
+    - betweenness_centrality: {node: weighted betweenness centrality}
     """
-    # 初始化中介中心性字典
+
     betweenness_centrality = {node: 0 for node in graph.nodes}
     
-    # 遍历所有节点作为源节点
     for source in graph.nodes:
-        # 单源最短路径长度和路径数量
         shortest_paths_length = nx.single_source_dijkstra_path_length(graph, source, weight='weight')
         shortest_paths = nx.single_source_dijkstra_path(graph, source, weight='weight')
         
-        # 遍历所有目标节点
         for target in graph.nodes:
             if source == target:
                 continue
         
-            # 获取 source 到 target 的最短路径
             if target not in shortest_paths:
                 continue
             path = shortest_paths[target]
 
-            # 累加路径上的节点对中介中心性贡献
-            for i, node in enumerate(path[1:-1]):  # 排除起点和终点
+            for i, node in enumerate(path[1:-1]): 
                 betweenness_centrality[node] += (
                     relevance[source] * relevance[target] / len(path)
                 )
 
-    scale = (len(graph.nodes) - 1) * (len(graph.nodes) - 2)  # 无向图的标准化因子
+    scale = (len(graph.nodes) - 1) * (len(graph.nodes) - 2) 
     for node in betweenness_centrality:
         betweenness_centrality[node] /= scale
     
@@ -372,42 +350,39 @@ def weighted_betweenness_centrality(graph, relevance):
 # Difference between real network and binary tree
 def count_confluence_pipes(graph):
     """
-    统计网络中各类汇聚点（管道汇聚数量）的分布
+    Statistics on the distribution of various convergence points (number of pipeline convergences) in the network
     Parameters:
-    - graph (nx.DiGraph): 有向图，表示网络
+    - graph (nx.DiGraph)
     
     Returns:
-    - confluence_stats (dict): 每种汇聚数量对应的节点数量，{入边数量: 节点数}
+    - confluence_stats (dict): {number of pipeline convergences: number of nodes}
     """
-    # 找出所有汇聚点（入度 >= 1 的节点）
     confluence_nodes = {node: graph.in_degree(node) for node in graph.nodes if graph.in_degree(node) >= 1}
     
-    # 汇总不同入边数量的节点个数
     confluence_stats = Counter(confluence_nodes.values())
     
     return dict(confluence_stats)
 
 def plot_confluence_pdf(confluence_stats, region):
     """
-    基于管道汇聚统计的字典绘制概率密度函数 (PDF)
-    Parameters:
-    - confluence_stats (dict): {管道汇聚数量: 节点数量}
-    """
-    # 数据准备
-    x = np.array(list(confluence_stats.keys()))  # 汇聚数量
-    y = np.array(list(confluence_stats.values()))  # 节点数量
-    
-    # 计算 PDF
-    total_count = y.sum()  # 总节点数
-    pdf = y / total_count  # 概率密度值
+    PDF of pipeline convergences visualization
 
-    # 绘制 PDF
+    Parameters:
+    - confluence_stats (dict): {number of pipeline convergences: number of nodes}
+    """
+
+    x = np.array(list(confluence_stats.keys())) 
+    y = np.array(list(confluence_stats.values())) 
+    
+    total_count = y.sum() 
+    pdf = y / total_count 
+
     plt.figure(figsize=(8, 6))
     plt.bar(x, pdf, color="skyblue", width=0.6)
     plt.xlabel("Confluence", fontsize=12)
     plt.ylabel("Density", fontsize=12)
     plt.title("Confluence PDF-"+region, fontsize=14)
-    plt.xticks(x)  # 显示离散的 x 值
+    plt.xticks(x)  
     plt.grid(axis="y", linestyle="--", alpha=0.7)
     plt.savefig('Data_overview/'+region+'/confluence.pdf', format='pdf')
 
@@ -425,15 +400,12 @@ def generate_binary_tree(num_nodes):
     if num_nodes <= 0:
         raise ValueError("Number of nodes must be greater than 0.")
 
-    # Create a directed graph
     tree = nx.DiGraph()
 
-    # Add nodes and edges
     for i in range(num_nodes):
         left_child = 2 * i + 1
         right_child = 2 * i + 2
 
-        # Add edges from children to the parent
         if left_child < num_nodes:
             tree.add_edge(left_child, i)
         if right_child < num_nodes:
@@ -444,22 +416,21 @@ def generate_binary_tree(num_nodes):
 # For confluence count
 def create_binary_tree(num_nodes):
     """
-    根据给定节点数量生成一个标准二叉树
+    Create standard binary tree network
     Parameters:
-    - num_nodes (int): 节点总数
+    - num_nodes (int): Number of nodes
     
     Returns:
-    - tree (nx.DiGraph): 标准二叉树的有向图
+    - tree (nx.DiGraph): Digraph of binary tree
     """
-    # 计算二叉树的高度 h，使得 (2^(h+1) - 1) >= num_nodes
+    # Height of binary tree h
     height = 0
     while (2 ** (height + 1) - 1) < num_nodes:
         height += 1
     
-    # 创建标准二叉树
     tree = nx.balanced_tree(r=2, h=height, create_using=nx.DiGraph())
     
-    # 修剪多余的节点
+    # remove excess nodes
     if len(tree.nodes) > num_nodes:
         excess_nodes = list(tree.nodes)[num_nodes:]
         tree.remove_nodes_from(excess_nodes)
@@ -468,20 +439,20 @@ def create_binary_tree(num_nodes):
 
 def count_non_leaf_nodes_and_confluence_stats(tree):
     """
-    统计非叶子节点数量并生成汇聚管道数量字典
+    Count the number of non-leaf nodes and generate a dictionary of aggregation pipeline counts
+    
     Parameters:
-    - tree (nx.DiGraph): 标准二叉树的有向图
+    - tree (nx.DiGraph)
     
     Returns:
-    - non_leaf_count (int): 非叶子节点数量
-    - confluence_stats (dict): {出度: 节点数量}
+    - non_leaf_count (int): Number of non-leaf nodes
+    - confluence_stats (dict): {out degree: number of nodes}
     """
     confluence_stats = {}
 
-    # 遍历节点，统计出度和非叶子节点
     for node in tree.nodes:
-        out_degree = tree.out_degree(node)  # 节点的出度
-        if out_degree > 0:  # 非叶子节点
+        out_degree = tree.out_degree(node) 
+        if out_degree > 0: 
             if out_degree not in confluence_stats:
                 confluence_stats[out_degree] = 0
             confluence_stats[out_degree] += 1
